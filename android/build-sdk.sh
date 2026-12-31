@@ -13,7 +13,7 @@ mkdir -p "$W/assets" "$W/classes" "$W/dex"
 cp "$ROOT"/../docs/{index.html,dashboard.css,dashboard.js,locales.js,logo.svg} "$W/assets"
 sed 's/<manifest xmlns:android=/<manifest package="io.careertrace.app" xmlns:android=/' "$ROOT/app/src/main/AndroidManifest.xml" > "$W/AndroidManifest.xml"
 "$B/aapt2" compile --dir "$ROOT/app/src/main/res" -o "$W/resources.zip"
-"$B/aapt2" link -o "$W/unsigned.apk" -I "$P" --manifest "$W/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 34 --version-code 1 --version-name 1.0.0 -A "$W/assets" "$W/resources.zip"
+"$B/aapt2" link -o "$W/unsigned.apk" -I "$P" --manifest "$W/AndroidManifest.xml" --min-sdk-version 26 --target-sdk-version 34 --version-code 2 --version-name 1.0.2 -A "$W/assets" "$W/resources.zip"
 javac --release 17 -cp "$P" -d "$W/classes" "$ROOT/app/src/main/java/io/careertrace/app/MainActivity.java"
 "$B/d8" --min-api 26 --lib "$P" --output "$W/dex" $(find "$W/classes" -name '*.class')
 (cd "$W/dex" && zip -q "$W/unsigned.apk" classes.dex)

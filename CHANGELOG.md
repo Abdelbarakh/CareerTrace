@@ -14,3 +14,6 @@
 - Renamed the independently hosted public prototype to CareerTrace.
 - Added desktop launcher, explicit offline JSON snapshot and native Android viewer APK and source. Debug signature, manifest and bundled assets verified; runtime testing pending.
 - Built and smoke-tested Linux x86-64 package; added Windows/macOS/Android CI build definitions.
+
+## CareerTrace v1.0.2 — Monogram
+- Unified CT monogram branding across GitHub, website favicon, Android icon and Windows executable icon.

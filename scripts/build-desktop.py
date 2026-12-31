@@ -21,6 +21,8 @@ def main() -> int:
         "--specpath", str(OUT / "spec"), "--add-data", f"{ROOT / 'docs'}:docs",
         "--collect-data", "tzdata", str(ROOT / "careertrace.py")
     ]
+    if sys.platform == "win32":
+        command[-1:-1] = ["--icon", str(ROOT / "docs" / "assets" / "desktop.ico")]
     return subprocess.call(command, cwd=ROOT)
 
 

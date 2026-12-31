@@ -11,7 +11,7 @@
     <img alt="12 languages" src="https://img.shields.io/badge/Languages-12-8051DF">
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green"></a>
   </p>
-  <p><a href="https://abdelbarakh.github.io/CareerTrace/"><strong>Live browser demo</strong></a> · <a href="docs/CASE_STUDY.md">Engineering case study</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/HOW_IT_WORKS.md">Quick start</a></p>
+  <p><a href="https://abdelbarakh.github.io/CareerTrace/"><strong>Live browser demo</strong></a> · <a href="https://github.com/Abdelbarakh/CareerTrace/releases">Platform downloads</a> · <a href="docs/CASE_STUDY.md">Engineering case study</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/HOW_IT_WORKS.md">Quick start</a></p>
 </div>
 
 > **Working local-first prototype.** The public demo is live and uses fictional records only. Twenty-three Python tests and frontend locale/metric checks passed locally and in CI. Windows, Linux and macOS desktop packages built and passed packaged smoke checks; Android debug APK builds are verified. The Engineering Quality badge reports GitHub Actions independently; real Gmail OAuth has not been tested end-to-end in this build.
@@ -57,7 +57,7 @@ The Windows launcher creates a virtual environment and installs dependencies. Op
 |---|---|---|
 | Linux x86-64 | PyInstaller desktop folder, local browser dashboard and bundled CLI | Built and smoke-tested in Linux |
 | Windows | Python launcher or Windows-native PyInstaller folder | Built and smoke-tested in GitHub Actions |
-| macOS | Python launcher or macOS-native PyInstaller folder | Built and smoke-tested in GitHub Actions |
+| macOS | Python launcher or macOS-native PyInstaller folder (Apple Silicon and Intel build targets) | Apple Silicon previously verified; Intel runner added |
 | Android 8+ | Offline dashboard APK; import a desktop JSON snapshot | Debug-signed APK built and signature/manifest/assets verified; device test pending |
 
 On the desktop from source, launch with `python careertrace.py` (opens the loopback dashboard). To bundle for the host OS:
