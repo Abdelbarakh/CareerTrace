@@ -122,7 +122,7 @@ Classification is rule-based, primarily German and English, with selected French
 
 ## Engineering and quality
 
-- Python, SQLite, XlsxWriter, Gmail API; browser-native dashboard.
+- Python, SQLite, XlsxWriter, Gmail API; React/Vite dashboard (shared by Web, desktop and Android).
 - [Architecture and repository tree](docs/ARCHITECTURE.md) · [Case study](docs/CASE_STUDY.md) · [Roadmap](ROADMAP.md) · [Status](STATUS.md) · [Changelog](CHANGELOG.md)
 - Run `python -m unittest discover -v` and `node tests/frontend_contract.js`. CI runs synthetic tests and CLI export without mailbox access.
 - The [MIT license](LICENSE) covers this source code, not third-party mail or assets. OAuth, archives, local reports and database contain sensitive information; keep them out of source control.
@@ -136,8 +136,12 @@ CareerTrace uses React for KPI cards, charts and the ledger; Node.js and Vite bu
 
 ### Dashboard previews (fictional data)
 
-[Light mode](docs/assets/react-light.png) · [Dark mode](docs/assets/react-dark.png) · [Mobile](docs/assets/react-mobile.png)
+[Orbit light](docs/assets/orbit-light.png) · [Orbit dark](docs/assets/orbit-dark.png) · [Mobile light](docs/assets/orbit-mobile-light.png) · [Mobile dark](docs/assets/orbit-mobile-dark.png) · [Mobile ledger](docs/assets/orbit-mobile-dark-ledger.png)
 
 ### Release builds
 
 See [GitHub Releases](https://github.com/Abdelbarakh/CareerTrace/releases) for verified platform packages and SHA256SUMS. Android debug APKs include a certificate report; use its SHA-1 for your own Android OAuth client (package `io.careertrace.app`). Debug certificates can change, requiring uninstall and reinstall. See [Google Cloud setup](docs/GOOGLE_SETUP.md). Live OAuth consent is not included in automated tests.
+
+### Terminal dashboard
+
+Run `python careertrace.py status` for local, read-only application metrics, `python careertrace.py status --no-color` for plain text, or `python careertrace.py status --json` for automation. No mailbox connection or demo data is triggered. The packaged desktop executable supports the same arguments.

@@ -22,3 +22,8 @@
 - Added React presentation for application KPIs, charts and ledger, with a reproducible Vite bundle and synthetic previews.
 - Retained local and native Gmail acquisition, optional snapshot import, all 12 locales and Arabic RTL.
 - Aligned Android SDK paths and added per-platform archive verification and release checksums.
+
+## CareerTrace v1.2.0 — Orbit
+- Original ice-blue and navy visual system, responsive KPI cards, data-driven area chart and mobile ledger cards.
+- Shared React presentation for GitHub Pages, desktop and Android; existing privacy and OAuth boundaries unchanged.
+- Read-only local terminal analytics, ANSI colors, plain text, and JSON output.

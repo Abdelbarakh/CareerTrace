@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from urllib.request import urlopen
 
-from careertrace import export_snapshot, main
+from careertrace import export_snapshot, main, status_summary
 
 
 class CareerTraceDesktopTests(unittest.TestCase):
@@ -34,6 +34,10 @@ class CareerTraceDesktopTests(unittest.TestCase):
         self.assertFalse(exported["connected"])
         self.assertEqual(exported["accounts_count"], 0)
         self.assertEqual(exported["cases"][0]["company"], "Example AG")
+        summary = status_summary(self.data)
+        self.assertEqual(summary["applications"], 1)
+        self.assertEqual(summary["outcomes"]["open"], 1)
+        self.assertEqual(summary["responses"], 0)
         self.assertNotIn("FAKE SECRET", destination.read_text())
         self.assertNotIn("private@example.test", destination.read_text())
         self.assertNotIn("Application for Developer", destination.read_text())
@@ -45,6 +49,22 @@ class CareerTraceDesktopTests(unittest.TestCase):
         self.assertEqual(main(["export", str(destination), "--data-dir", str(self.data)]), 0)
         self.assertEqual(json.loads(destination.read_text())["cases"], [])
         self.assertFalse((self.data / "events.sqlite").exists())
+
+    def test_terminal_status_is_read_only_and_machine_readable(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        self.assertEqual(status_summary(self.data)["applications"], 0)
+        buf=StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(main(["status", "--data-dir", str(self.data), "--json"]), 0)
+        result=json.loads(buf.getvalue())
+        self.assertEqual(result["offers"], 0)
+        self.assertFalse((self.data / "events.sqlite").exists())
+        buf=StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(main(["status", "--data-dir", str(self.data), "--no-color"]), 0)
+        self.assertIn("CAREERTRACE / ORBIT", buf.getvalue())
+        self.assertNotIn("\x1b[", buf.getvalue())
 
     def test_subprocess_launcher_loopback(self):
         script = Path(__file__).parent / "careertrace.py"

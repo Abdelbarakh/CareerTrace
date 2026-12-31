@@ -5,7 +5,7 @@ from mimetypes import guess_type
 root = Path(__file__).resolve().parents[1] / 'docs'
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get('CAREERTRACE_TEST_CHROMIUM'), args=['--no-sandbox'])
-    for size in [(1440,1000),(390,844)]:
+    for size in [(1440,1000),(1024,768),(768,1024),(390,844),(320,700)]:
         page=browser.new_page(viewport=dict(width=size[0],height=size[1]), color_scheme='light')
         errors=[]
         page.on('pageerror',lambda e: errors.append(str(e)))

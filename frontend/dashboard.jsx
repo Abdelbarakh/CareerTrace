@@ -34,8 +34,21 @@ function Metrics({s}) {
 }
 function Monthly({s}) {
   if (!s.ready || !s.m.total) return <Empty s={s} symbol="▥"/>;
-  const max=Math.max(1,...s.m.months);
-  return <div className="bars" aria-label={s.t('monthly')}>{s.m.months.map((count,i)=>{const month=new Intl.DateTimeFormat(s.locale,{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2025,i,1)));return <div className="bar-item" key={i} title={`${month}: ${s.num(count)}`}><div className="bar-number">{s.num(count)}</div><div className="bar-track"><div className="bar-fill" style={{height:`${count/max*100}%`}}/></div><span className="bar-label">{month}</span></div>})}</div>;
+  const max=Math.max(1,...s.m.months), width=600, height=145;
+  const rtl=s.locale==='ar';
+  const points=s.m.months.map((v,i)=>[12+(rtl?11-i:i)*(width-24)/11, 12+(height-24)*(1-v/max)]);
+  const line=points.map(([x,y],i)=>`${i?'L':'M'}${x},${y}`).join(' ');
+  const area=`${line} L${points[11][0]},${height-7} L${points[0][0]},${height-7} Z`;
+  return <div className="trend-chart" aria-label={s.t('monthly')}>
+    <div className="trend-total"><strong>{s.num(s.m.months.reduce((a,b)=>a+b,0))}</strong><span>{s.t('applications')}</span></div>
+    <svg className="trend-plot" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="careertraceTrendFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="var(--area)" stopOpacity=".33"/><stop offset="100%" stopColor="var(--area)" stopOpacity=".025"/></linearGradient></defs>
+      {[0,1,2,3,4].map(i=><line className="trend-grid" key={i} x1="0" x2={width} y1={12+i*(height-24)/4} y2={12+i*(height-24)/4}/>)}
+      <path className="trend-fill" d={area}/><path className="trend-line" d={line}/>
+      {points.map(([x,y],i)=><circle className="trend-point" key={i} cx={x} cy={y} r="3.1"/>)}
+    </svg>
+    <div className="bars trend-labels">{s.m.months.map((count,i)=>{const month=new Intl.DateTimeFormat(s.locale,{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2025,i,1)));return <div className="bar-item" key={i} title={`${month}: ${s.num(count)}`}><div className="bar-number">{s.num(count)}</div><span className="bar-label">{month}</span></div>})}</div>
+  </div>;
 }
 function Outcomes({s}) {
   if(!s.ready||!s.m.total)return <Empty s={s} symbol="◉"/>;
@@ -55,7 +68,7 @@ function Categories({s}) {
 function Ledger({s}) {
   if(!s.ready||!s.cases.length)return <Empty s={s} symbol="▤"/>;
   const cases=[...s.cases].sort((a,b)=>(s.caseDate(b)||'').localeCompare(s.caseDate(a)||''));
-  return <div className="table-wrap" tabIndex="0" role="region" aria-label={s.t('ledger')}><table><thead><tr>{['company','role','date','category','invitations','attended','status'].map(key=><th key={key} scope="col">{s.t(key)}</th>)}</tr></thead><tbody>{cases.map((c,i)=><tr key={`${c.id}-${i}`}><td>{c.company||'—'}</td><td>{c.role||'—'}</td><td>{s.dateFmt(s.caseDate(c))}</td><td>{s.t(c.category)}</td><td>{s.num(c.interviews.length)}</td><td>{s.num(attended(c))}</td><td><span className={`status-pill status-${c.status}`}><i aria-hidden="true"/>{s.t(c.status)}</span></td></tr>)}</tbody></table></div>;
+  return <div className="table-wrap" tabIndex="0" role="region" aria-label={s.t('ledger')}><table><thead><tr>{['company','role','date','category','invitations','attended','status'].map(key=><th key={key} scope="col">{s.t(key)}</th>)}</tr></thead><tbody>{cases.map((c,i)=><tr key={`${c.id}-${i}`}><td data-label={s.t('company')}>{c.company||'—'}</td><td data-label={s.t('role')}>{c.role||'—'}</td><td data-label={s.t('date')}>{s.dateFmt(s.caseDate(c))}</td><td data-label={s.t('category')}>{s.t(c.category)}</td><td data-label={s.t('invitations')}>{s.num(c.interviews.length)}</td><td data-label={s.t('attended')}>{s.num(attended(c))}</td><td data-label={s.t('status')}><span className={`status-pill status-${c.status}`}><i aria-hidden="true"/>{s.t(c.status)}</span></td></tr>)}</tbody></table></div>;
 }
 const $=id=>document.getElementById(id);
 let root;

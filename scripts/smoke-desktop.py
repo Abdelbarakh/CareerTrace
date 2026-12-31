@@ -13,6 +13,9 @@ with tempfile.TemporaryDirectory() as tmp:
     env = dict(os.environ, LOCALAPPDATA=tmp)
     subprocess.run([str(exe), "tracker", "demo"], check=True, env=env, timeout=60)
     assert list(Path(tmp).rglob("*.xlsx"))
+    status = json.loads(subprocess.check_output([str(exe), "status", "--json"], env=env, text=True, timeout=30))
+    assert status["applications"] == 0
+    assert subprocess.check_output([str(exe), "--version"], env=env, text=True, timeout=30).strip() == "CareerTrace 1.2.0"
     proc = subprocess.Popen([str(exe), "--no-browser"], stdout=subprocess.PIPE,
                             stderr=subprocess.PIPE, text=True, env=env)
     try:

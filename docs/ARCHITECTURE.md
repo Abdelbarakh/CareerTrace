@@ -107,3 +107,5 @@ flowchart LR
   B --> R
   P[GitHub Pages: public assets only] --> B
 ```
+
+The Orbit design uses a shared responsive stylesheet and React view for desktop, Android and Web. The terminal `status` subcommand aggregates the same local case snapshot without a browser or network connection; machine-readable JSON and plain-text modes are available.
