@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+ namespace 'io.careertrace.app'
+ compileSdk 34
+ defaultConfig { applicationId 'io.careertrace.app'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0.0' }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+ sourceSets { main { assets.srcDirs += layout.buildDirectory.dir('generated/careertrace-assets') } }
+}
+def dashboardAssets = tasks.register('bundleDashboard', Sync) {
+ from rootProject.file('../docs')
+ include 'index.html', 'dashboard.css', 'dashboard.js', 'locales.js', 'logo.svg'
+ into layout.buildDirectory.dir('generated/careertrace-assets')
+}
+tasks.named('preBuild').configure { dependsOn dashboardAssets }

@@ -1,0 +1,125 @@
+<div align="center">
+  <img src="docs/logo.svg" alt="CareerTrace logo" width="100">
+  <h1>CareerTrace</h1>
+  <p><strong>Private application intelligence, from inbox to insight.</strong></p>
+  <p>
+    <a href="https://github.com/Abdelbarakh/CareerTrace/actions/workflows/ci.yml"><img alt="Engineering Quality" src="https://github.com/Abdelbarakh/CareerTrace/actions/workflows/ci.yml/badge.svg"></a>
+    <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
+    <img alt="SQLite local" src="https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white">
+    <img alt="Gmail API read only" src="https://img.shields.io/badge/Gmail%20API-read--only-EA4335?logo=gmail&logoColor=white">
+    <a href="https://github.com/Abdelbarakh/CareerTrace/actions/workflows/platform-builds.yml"><img alt="Platform builds" src="https://github.com/Abdelbarakh/CareerTrace/actions/workflows/platform-builds.yml/badge.svg"></a>
+    <img alt="12 languages" src="https://img.shields.io/badge/Languages-12-8051DF">
+    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green"></a>
+  </p>
+  <p><a href="https://careertrace.qera2026.chatgpt.site"><strong>Live browser demo</strong></a> · <a href="docs/CASE_STUDY.md">Engineering case study</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/HOW_IT_WORKS.md">Quick start</a></p>
+</div>
+
+> **Working local-first prototype.** The public demo is live and uses fictional records only. Twenty-three Python tests and frontend locale/metric checks passed locally. The Engineering Quality badge reports GitHub Actions independently; real Gmail OAuth has not been tested end-to-end in this build.
+
+**Languages:** [English](docs/i18n/en.md) · [العربية](docs/i18n/ar.md) · [Deutsch](docs/i18n/de.md) · [Français](docs/i18n/fr.md) · [हिन्दी](docs/i18n/hi.md) · [Español](docs/i18n/es.md) · [Português (Brasil)](docs/i18n/pt-BR.md) · [简体中文](docs/i18n/zh.md) · [日本語](docs/i18n/ja.md) · [한국어](docs/i18n/ko.md) · [Türkçe](docs/i18n/tr.md) · [Italiano](docs/i18n/it.md)
+
+**Documentation:** [Use cases](docs/USE_CASES.md) · [Automation](docs/AUTOMATION.md) · [Security](docs/SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+
+## Overview
+
+Open-source, local-first application tracking. Turn German and English application emails into an organized ledger, a dashboard and Excel reports. Connect your own Gmail accounts with OAuth or import an MBOX archive. No paid AI service required.
+
+| Mode | Data | Access |
+| --- | --- | --- |
+| Public website | Empty state or fictional demo records | No Gmail connection, no private records |
+| Local dashboard | Your own SQLite ledger | Loopback server on your computer |
+| Command line | Gmail, MBOX, or synthetic sample | Local Excel export |
+| Android APK | Explicit desktop JSON snapshot or fictional data | Offline, no Gmail access |
+
+## Get started
+
+Install Python 3.11+ and clone this repository. On macOS/Linux:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python tracker.py demo
+.venv/bin/python dashboard.py
+```
+
+On Windows PowerShell:
+
+```powershell
+.\run.ps1 demo
+.\.venv\Scripts\python.exe dashboard.py
+```
+
+The Windows launcher creates a virtual environment and installs dependencies. Open the loopback address printed by the dashboard server. Demo mode exports fictional Excel records without accessing Gmail or writing those records to the private ledger. The public website has its own synthetic scenario.
+
+## Desktop and Android
+
+| Platform | Workflow | Verification status |
+|---|---|---|
+| Linux x86-64 | PyInstaller desktop folder, local browser dashboard and bundled CLI | Built and smoke-tested in Linux |
+| Windows | Python launcher or Windows-native PyInstaller folder | Build workflow provided; binary not yet verified |
+| macOS | Python launcher or macOS-native PyInstaller folder | Build workflow provided; binary not yet verified |
+| Android 8+ | Offline dashboard APK; import a desktop JSON snapshot | Debug-signed APK built and signature/manifest/assets verified; device test pending |
+
+On the desktop from source, launch with `python careertrace.py` (opens the loopback dashboard). To bundle for the host OS:
+
+```bash
+python -m pip install -r requirements-build.txt
+python scripts/build-desktop.py
+python scripts/smoke-desktop.py
+```
+
+Launch the `CareerTrace` executable inside `build/desktop/dist/CareerTrace/` (on Windows, `CareerTrace.exe`). The bundled executable also offers `tracker login`, `tracker sync`, `tracker mbox` and `tracker export` commands. Desktop builds are OS-specific; download the matching platform artifact after the [Platform builds](.github/workflows/platform-builds.yml) workflow passes. Linux binaries depend on the target system's compatible libc. macOS/Windows executables are not signed/notarized.
+
+To transfer your ledger to Android, export explicitly:
+
+```bash
+python careertrace.py export career-snapshot.json
+```
+
+Transfer the JSON privately and select **Import ledger** in the app. Imported data stays in memory on the device; clear it or close the app to discard it. Snapshot summaries may still be personal; do not put them in the repository. Android does not connect to Gmail; Gmail OAuth and automation run only on your desktop. The Android package has no Internet permission. Locally tested APK creation uses the official SDK 34 tools (see [Android build instructions](android/README.md)); the debug APK is not a Play Store release.
+
+## Connect your own Gmail account
+
+1. Follow Google's [Gmail Python quickstart](https://developers.google.com/workspace/gmail/api/quickstart/python) to create **your own** Google Cloud project, enable Gmail API, configure the OAuth consent screen and create a **Desktop app** OAuth client. For external apps in testing, add the Gmail addresses that may sign in as test users. Google may restrict or expire authorization for testing apps.
+2. Run the CLI demo once to create the local data directory. Save the downloaded OAuth client JSON there as `credentials.json`, not in this repository. CareerTrace uses a separate directory from earlier ApplyLedger builds. Data lives at `%LOCALAPPDATA%\CareerTraceData` on Windows or `~/CareerTraceData` on Linux/macOS (unless LOCALAPPDATA is configured).
+3. From an activated environment run:
+
+```bash
+python tracker.py login --slot 1
+python tracker.py login --slot 2  # optional separate Gmail account
+python tracker.py sync --since 2023-01-01
+python tracker.py export
+python dashboard.py
+```
+
+Authenticate each slot yourself in the browser. The app requests only [gmail.readonly](https://developers.google.com/workspace/gmail/api/auth/scopes), uses the account's own consent, and never sends or modifies mail. No secrets, tokens, or cloud account are supplied by the project. Real Gmail OAuth has not been exercised in the public build. For deployment beyond personal use, review Google's OAuth verification and user-data policies.
+
+## Import without Gmail API
+
+Export mail as an MBOX archive, then run:
+
+```bash
+python tracker.py mbox --file "/path/to/personal.mbox" --since 2023-01-01
+```
+
+Use distinct archive filenames for different accounts. Importing the same mailbox through both Gmail and MBOX can produce duplicates across sources.
+
+## Automate your local sync
+
+See [automation setup](docs/AUTOMATION.md) for a Linux/macOS shell script, cron examples and Windows Task Scheduler. Configure Gmail OAuth before scheduling; tasks run locally and do not upload private data to GitHub.
+
+## What the ledger tells you
+
+Review application correspondence, document requests, interviews, possible offers and rejections. Excel contains application groups, matched message history, parsed interview dates, possible offers and review flags. Gmail message IDs are deduplicated within each account; job IDs, threads or individual messages provide grouping clues.
+
+Classification is rule-based, primarily German and English, with selected French patterns; it is not verified machine learning. Replies, forwards, cancellations, multiple dates, recruiter messages or missing job IDs can be misclassified. Attachments and calendar confirmations are not interpreted. Interview times reflect text in the email; verify time zones and accepted offers separately. `--since` limits import, not export of the accumulated ledger. Editing Excel does not update SQLite. Never use inferred statuses as the sole evidence of an actual acceptance or rejection.
+
+## Engineering and quality
+
+- Python, SQLite, XlsxWriter, Gmail API; browser-native dashboard.
+- [Architecture and repository tree](docs/ARCHITECTURE.md) · [Case study](docs/CASE_STUDY.md) · [Roadmap](ROADMAP.md) · [Status](STATUS.md) · [Changelog](CHANGELOG.md)
+- Run `python -m unittest discover -v` and `node tests/frontend_contract.js`. CI runs synthetic tests and CLI export without mailbox access.
+- The [MIT license](LICENSE) covers this source code, not third-party mail or assets. OAuth, archives, local reports and database contain sensitive information; keep them out of source control.
+
+
+**Maintainers:** GitHub Pages can serve the versioned `docs/` directory; enable Pages on the new repository to publish there. The legacy publishing helper was retired. Publish a clean checkout after the test suite passes. Never publish local user data.

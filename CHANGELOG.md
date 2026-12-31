@@ -1,0 +1,16 @@
+# Changelog
+## 2026-12-29 — Recovery
+- Recovered original 14 December archive without fabricating historical commits.
+- Verified existing unit tests and synthetic export.
+- Added documentation, privacy exclusions, CI and project site.
+
+## 2026-12-31 — Dashboard and local automation
+- Added a public synthetic/empty dashboard and private loopback dashboard.
+- Extended multilingual quick starts, architecture, example use cases, security and setup documentation.
+- Added a Linux/macOS local sync helper and documented Windows scheduling.
+- Expanded CI checks without supplying credentials or private data.
+
+## 2026-12-31 — CareerTrace cross-platform
+- Renamed the independently hosted public prototype to CareerTrace.
+- Added desktop launcher, explicit offline JSON snapshot and native Android viewer APK and source. Debug signature, manifest and bundled assets verified; runtime testing pending.
+- Built and smoke-tested Linux x86-64 package; added Windows/macOS/Android CI build definitions.
