@@ -11,10 +11,10 @@
     <img alt="12 languages" src="https://img.shields.io/badge/Languages-12-8051DF">
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green"></a>
   </p>
-  <p><a href="https://careertrace.qera2026.chatgpt.site"><strong>Live browser demo</strong></a> · <a href="docs/CASE_STUDY.md">Engineering case study</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/HOW_IT_WORKS.md">Quick start</a></p>
+  <p><a href="https://abdelbarakh.github.io/CareerTrace/"><strong>Live browser demo</strong></a> · <a href="docs/CASE_STUDY.md">Engineering case study</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/HOW_IT_WORKS.md">Quick start</a></p>
 </div>
 
-> **Working local-first prototype.** The public demo is live and uses fictional records only. Twenty-three Python tests and frontend locale/metric checks passed locally. The Engineering Quality badge reports GitHub Actions independently; real Gmail OAuth has not been tested end-to-end in this build.
+> **Working local-first prototype.** The public demo is live and uses fictional records only. Twenty-three Python tests and frontend locale/metric checks passed locally and in CI. Windows, Linux and macOS desktop packages built and passed packaged smoke checks; Android debug APK builds are verified. The Engineering Quality badge reports GitHub Actions independently; real Gmail OAuth has not been tested end-to-end in this build.
 
 **Languages:** [English](docs/i18n/en.md) · [العربية](docs/i18n/ar.md) · [Deutsch](docs/i18n/de.md) · [Français](docs/i18n/fr.md) · [हिन्दी](docs/i18n/hi.md) · [Español](docs/i18n/es.md) · [Português (Brasil)](docs/i18n/pt-BR.md) · [简体中文](docs/i18n/zh.md) · [日本語](docs/i18n/ja.md) · [한국어](docs/i18n/ko.md) · [Türkçe](docs/i18n/tr.md) · [Italiano](docs/i18n/it.md)
 
@@ -56,8 +56,8 @@ The Windows launcher creates a virtual environment and installs dependencies. Op
 | Platform | Workflow | Verification status |
 |---|---|---|
 | Linux x86-64 | PyInstaller desktop folder, local browser dashboard and bundled CLI | Built and smoke-tested in Linux |
-| Windows | Python launcher or Windows-native PyInstaller folder | Build workflow provided; binary not yet verified |
-| macOS | Python launcher or macOS-native PyInstaller folder | Build workflow provided; binary not yet verified |
+| Windows | Python launcher or Windows-native PyInstaller folder | Built and smoke-tested in GitHub Actions |
+| macOS | Python launcher or macOS-native PyInstaller folder | Built and smoke-tested in GitHub Actions |
 | Android 8+ | Offline dashboard APK; import a desktop JSON snapshot | Debug-signed APK built and signature/manifest/assets verified; device test pending |
 
 On the desktop from source, launch with `python careertrace.py` (opens the loopback dashboard). To bundle for the host OS:
