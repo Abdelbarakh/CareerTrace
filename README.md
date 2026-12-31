@@ -20,6 +20,22 @@
 
 **Documentation:** [Connect Gmail on every platform](docs/GOOGLE_SETUP.md) · [Use cases](docs/USE_CASES.md) · [Automation](docs/AUTOMATION.md) · [Security](docs/SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
+<!-- platform-access:start -->
+## Downloads & quick install
+
+[![Windows: Download](docs/platform-badges/windows.svg)](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-windows-x86_64.zip) [![Linux: x86-64](https://img.shields.io/badge/Linux-x86--64-333333?style=for-the-badge&logo=linux&logoColor=white)](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-linux-ubuntu22-x86_64.tar.gz) [![macOS: Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-222222?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-macos-arm64.tar.gz) [![macOS: Intel](https://img.shields.io/badge/macOS-Intel-222222?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-macos-x86_64.tar.gz) [![Android: APK](https://img.shields.io/badge/Android-APK-21834F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-v1.2.0-Android-debug.apk) [![Web: Open](https://img.shields.io/badge/Web-Open-165DAB?style=for-the-badge&logo=googlechrome&logoColor=white)](https://abdelbarakh.github.io/CareerTrace/) [![CLI: Guide](https://img.shields.io/badge/CLI-Guide-555555?style=for-the-badge&logo=gnubash&logoColor=white)](#terminal-dashboard)
+
+**Release v1.2.0:** [All release files](https://github.com/Abdelbarakh/CareerTrace/releases/tag/v1.2.0) · [SHA-256 checksums](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/SHA256SUMS.txt) · [Android signing certificate](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/Android-signing-certificate.txt).
+
+- **Desktop:** [Windows x86-64 ZIP](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-windows-x86_64.zip) · [Linux x86-64 archive](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-linux-ubuntu22-x86_64.tar.gz) · [macOS Apple Silicon](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-macos-arm64.tar.gz) · [macOS Intel](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-macos-x86_64.tar.gz). Extract the archive and follow the [desktop guide](#desktop-and-android). These are portable bundles, not store installers.
+- **Mobile:** [Android debug APK](https://github.com/Abdelbarakh/CareerTrace/releases/download/v1.2.0/CareerTrace-v1.2.0-Android-debug.apk) for direct installation (Android 8+); on iPhone/iPad use the [web dashboard](https://abdelbarakh.github.io/CareerTrace/) instead. Native iOS is not available. Debug signatures may change; back up local data before reinstalling if Android reports a signing mismatch.
+- **Terminal:** [CLI quick start](#terminal-dashboard) · [Run from source](#get-started).
+
+![Google Play: Not listed](https://img.shields.io/badge/Google%20Play-Not%20listed-666666?style=for-the-badge&logo=googleplay&logoColor=white) ![App Store: Not listed](https://img.shields.io/badge/App%20Store-Not%20listed-666666?style=for-the-badge&logo=appstore&logoColor=white)
+
+No verified store listing is linked. Store badges indicate availability status, not download buttons.
+<!-- platform-access:end -->
+
 ## Overview
 
 Open-source, local-first application tracking. Turn German and English application emails into an organized ledger, a dashboard and Excel reports. Connect your own Gmail accounts with OAuth or import an MBOX archive. No paid AI service required.
