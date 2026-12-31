@@ -26,7 +26,7 @@ except ZoneInfoNotFoundError:
 ACTIVE = {"Eingang", "Unterlagen", "Interview"}
 TERMINAL = {"Absage": "rejected", "Fachliche Zusage": "offer"}
 ALLOWED_EXTENSIONS = {".html", ".css", ".js", ".json", ".svg", ".png", ".webp", ".ico", ".woff2"}
-STATIC_NAMES = {"index.html", "dashboard.css", "dashboard.js", "logo.svg", "locales.js", "demo-data.js",
+STATIC_NAMES = {"index.html", "dashboard.css", "dashboard.js", "logo.svg", "locales.js", "gmail-sync.js", "demo-data.js",
                 "i18n.js", "app.js", "styles.css", "translations.js", "demo.js", "manifest.json"}
 STATIC_DIRS = {"assets", "i18n", "locales"}
 

@@ -51,9 +51,14 @@ jobs:
           mv android-34-ext12 "$sdk/platforms/android-34"
           mv android-14 "$sdk/build-tools/34.0.0"
           echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - run: gradle --no-daemon :app:testDebugUnitTest
+        working-directory: android
       - run: bash android/build-sdk.sh
       - uses: actions/upload-artifact@v4
         with:
           name: CareerTrace-Android-debug
-          path: android/app/build/sdk-debug/CareerTrace-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

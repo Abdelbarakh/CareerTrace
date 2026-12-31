@@ -11,14 +11,14 @@
     <img alt="12 languages" src="https://img.shields.io/badge/Languages-12-8051DF">
     <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-green"></a>
   </p>
-  <p><a href="https://abdelbarakh.github.io/CareerTrace/"><strong>Live browser demo</strong></a> · <a href="https://github.com/Abdelbarakh/CareerTrace/releases">Platform downloads</a> · <a href="docs/CASE_STUDY.md">Engineering case study</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/HOW_IT_WORKS.md">Quick start</a></p>
+  <p><a href="https://abdelbarakh.github.io/CareerTrace/"><strong>Live browser dashboard</strong></a> · <a href="https://github.com/Abdelbarakh/CareerTrace/releases">Platform downloads</a> · <a href="docs/CASE_STUDY.md">Engineering case study</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/HOW_IT_WORKS.md">Quick start</a></p>
 </div>
 
-> **Working local-first prototype.** The public demo is live and uses fictional records only. Twenty-three Python tests and frontend locale/metric checks passed locally and in CI. Windows, Linux and macOS desktop packages built and passed packaged smoke checks; Android debug APK builds are verified. The Engineering Quality badge reports GitHub Actions independently; real Gmail OAuth has not been tested end-to-end in this build.
+> **Working local-first prototype.** The browser and Android interfaces offer user-authorized Gmail access, with an empty state and optional fictional demo. A user-owned Google Cloud project and correctly registered OAuth clients are required. Earlier desktop and Android build checks were verified; real Gmail authorization and live mailbox tests have not been verified for this version.
 
 **Languages:** [English](docs/i18n/en.md) · [العربية](docs/i18n/ar.md) · [Deutsch](docs/i18n/de.md) · [Français](docs/i18n/fr.md) · [हिन्दी](docs/i18n/hi.md) · [Español](docs/i18n/es.md) · [Português (Brasil)](docs/i18n/pt-BR.md) · [简体中文](docs/i18n/zh.md) · [日本語](docs/i18n/ja.md) · [한국어](docs/i18n/ko.md) · [Türkçe](docs/i18n/tr.md) · [Italiano](docs/i18n/it.md)
 
-**Documentation:** [Use cases](docs/USE_CASES.md) · [Automation](docs/AUTOMATION.md) · [Security](docs/SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
+**Documentation:** [Connect Gmail on every platform](docs/GOOGLE_SETUP.md) · [Use cases](docs/USE_CASES.md) · [Automation](docs/AUTOMATION.md) · [Security](docs/SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
 ## Overview
 
@@ -26,10 +26,10 @@ Open-source, local-first application tracking. Turn German and English applicati
 
 | Mode | Data | Access |
 | --- | --- | --- |
-| Public website | Empty state or fictional demo records | No Gmail connection, no private records |
+| Public website | User-authorized Gmail summaries or fictional sample | Direct browser-to-Google OAuth/API; no hosted mailbox backend |
 | Local dashboard | Your own SQLite ledger | Loopback server on your computer |
 | Command line | Gmail, MBOX, or synthetic sample | Local Excel export |
-| Android APK | Explicit desktop JSON snapshot or fictional data | Offline, no Gmail access |
+| Android APK | User-authorized Gmail summaries, private JSON snapshot or fictional data | Native Google authorization; on-device Gmail access |
 
 ## Get started
 
@@ -49,7 +49,7 @@ On Windows PowerShell:
 .\.venv\Scripts\python.exe dashboard.py
 ```
 
-The Windows launcher creates a virtual environment and installs dependencies. Open the loopback address printed by the dashboard server. Demo mode exports fictional Excel records without accessing Gmail or writing those records to the private ledger. The public website has its own synthetic scenario.
+The Windows launcher creates a virtual environment and installs dependencies. Open the loopback address printed by the dashboard server. Demo mode exports fictional Excel records without accessing Gmail or writing those records to the private ledger. The public website starts empty and has an optional synthetic scenario; to load your own records, use the [Google setup guide](docs/GOOGLE_SETUP.md).
 
 ## Desktop and Android
 
@@ -58,7 +58,7 @@ The Windows launcher creates a virtual environment and installs dependencies. Op
 | Linux x86-64 | PyInstaller desktop folder, local browser dashboard and bundled CLI | Built and smoke-tested in Linux |
 | Windows | Python launcher or Windows-native PyInstaller folder | Built and smoke-tested in GitHub Actions |
 | macOS | Python launcher or macOS-native PyInstaller folder (Apple Silicon and Intel build targets) | Apple Silicon previously verified; Intel runner added |
-| Android 8+ | Offline dashboard APK; import a desktop JSON snapshot | Debug-signed APK built and signature/manifest/assets verified; device test pending |
+| Android 8+ | Native Gmail authorization or private desktop JSON import | Real OAuth and device testing pending; requires supported Google Play services |
 
 On the desktop from source, launch with `python careertrace.py` (opens the loopback dashboard). To bundle for the host OS:
 
@@ -76,9 +76,15 @@ To transfer your ledger to Android, export explicitly:
 python careertrace.py export career-snapshot.json
 ```
 
-Transfer the JSON privately and select **Import ledger** in the app. Imported data stays in memory on the device; clear it or close the app to discard it. Snapshot summaries may still be personal; do not put them in the repository. Android does not connect to Gmail; Gmail OAuth and automation run only on your desktop. The Android package has no Internet permission. Locally tested APK creation uses the official SDK 34 tools (see [Android build instructions](android/README.md)); the debug APK is not a Play Store release.
+Transfer the JSON privately and select **Import ledger** in the app. Imported data stays in memory on the device; clear it or close the app to discard it. Snapshot summaries may still be personal; do not put them in the repository. For direct Gmail on Android, use the native **Connect Gmail** flow after configuring an Android OAuth client with the installed APK's actual signing SHA-1. See [Google setup](docs/GOOGLE_SETUP.md#3-native-android-apk). The APK is not a verified Play Store release; live device and consent testing are pending.
 
 ## Connect your own Gmail account
+
+**Web:** [Open CareerTrace](https://abdelbarakh.github.io/CareerTrace/), register a Web OAuth client whose authorized origin is exactly `https://abdelbarakh.github.io`, and enter only its public Client ID in **Connect Gmail**. Google OAuth and Gmail requests occur directly in the browser, not on GitHub servers.
+
+**Android:** Register a separate Android OAuth client for package `io.careertrace.app` and your APK's exact signing certificate SHA-1. Authorize the permitted Google account in the native consent flow.
+
+**Desktop:** register a Desktop app OAuth client and store its JSON privately. Follow the [full platform-specific setup and troubleshooting guide](docs/GOOGLE_SETUP.md) for all modes.
 
 1. Follow Google's [Gmail Python quickstart](https://developers.google.com/workspace/gmail/api/quickstart/python) to create **your own** Google Cloud project, enable Gmail API, configure the OAuth consent screen and create a **Desktop app** OAuth client. For external apps in testing, add the Gmail addresses that may sign in as test users. Google may restrict or expire authorization for testing apps.
 2. Run the CLI demo once to create the local data directory. Save the downloaded OAuth client JSON there as `credentials.json`, not in this repository. CareerTrace uses a separate directory from earlier ApplyLedger builds. Data lives at `%LOCALAPPDATA%\CareerTraceData` on Windows or `~/CareerTraceData` on Linux/macOS (unless LOCALAPPDATA is configured).
@@ -92,7 +98,7 @@ python tracker.py export
 python dashboard.py
 ```
 
-Authenticate each slot yourself in the browser. The app requests only [gmail.readonly](https://developers.google.com/workspace/gmail/api/auth/scopes), uses the account's own consent, and never sends or modifies mail. No secrets, tokens, or cloud account are supplied by the project. Real Gmail OAuth has not been exercised in the public build. For deployment beyond personal use, review Google's OAuth verification and user-data policies.
+Authenticate each slot yourself in the browser. The app requests only [gmail.readonly](https://developers.google.com/workspace/gmail/api/auth/scopes), uses the account's own consent, and never sends or modifies mail. No secrets, tokens, or cloud account are supplied by the project. Real Gmail OAuth authorization and live mailbox behavior have not been verified end-to-end on any platform. For deployment beyond personal use, review Google's OAuth verification and user-data policies.
 
 ## Import without Gmail API
 

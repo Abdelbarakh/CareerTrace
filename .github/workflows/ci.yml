@@ -21,3 +21,7 @@ jobs:
       - run: node --check docs/dashboard.js
       - run: node --check docs/locales.js
       - run: node tests/frontend_contract.js
+      - run: node --check docs/gmail-sync.js
+      - run: node --test tests/gmail_sync.js
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tests/gmail_ui.js

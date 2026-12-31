@@ -1,7 +1,19 @@
 package io.careertrace.app;
 
 import android.app.Activity;
+import android.accounts.Account;
 import android.content.Intent;
+import android.content.IntentSender;
+import com.google.android.gms.auth.api.identity.AuthorizationClient;
+import com.google.android.gms.auth.api.identity.AuthorizationRequest;
+import com.google.android.gms.auth.api.identity.AuthorizationResult;
+import com.google.android.gms.auth.api.identity.ClearTokenRequest;
+import com.google.android.gms.auth.api.identity.RevokeAccessRequest;
+import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.common.api.Scope;
+import com.google.android.gms.common.api.ApiException;
+import java.util.List;
 import android.content.ActivityNotFoundException;
 import android.net.Uri;
 import android.os.Bundle;
@@ -30,13 +42,13 @@ import java.util.Collections;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Offline, memory-only reader of exported application summaries. */
+/** Native, memory-only Gmail authorization and application dashboard. */
 public final class MainActivity extends Activity {
     private static final String HOST = "careertrace.local";
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final String EMPTY = "{\"mode\":\"local\",\"connected\":false,\"accounts_count\":0,\"last_sync\":null,\"cases\":[]}";
-    private static final int PICK_JSON = 102, MAX_BYTES = 2 * 1024 * 1024;
-    private static final Set<String> ASSETS = new HashSet<>(Arrays.asList("index.html", "dashboard.css", "dashboard.js", "locales.js", "logo.svg"));
+    private static final int AUTH_GMAIL = 103, PICK_JSON = 102, MAX_BYTES = 2 * 1024 * 1024;
+    private static final Set<String> ASSETS = new HashSet<>(Arrays.asList("index.html", "dashboard.css", "dashboard.js", "gmail-sync.js", "locales.js", "logo.svg"));
     private static final Set<String> CATEGORIES = new HashSet<>(Arrays.asList("tech","other","unknown"));
     private static final Set<String> STATUSES = new HashSet<>(Arrays.asList("open","rejected","offer","withdrawn","unknown"));
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -44,9 +56,17 @@ public final class MainActivity extends Activity {
     private String importedJson;
     private volatile long generation = 0;
     private boolean picking = false;
+    private static final String GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+    private AuthorizationClient authorization;
+    private String accessToken;
+    private Account gmailAccount;
+    private boolean authorizing = false, syncing = false;
+    private volatile long authGeneration = 0;
+    private long consentTicket = -1;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        authorization = Identity.getAuthorizationClient(this);
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(16, 45, 72));
         WebView.setWebContentsDebuggingEnabled(false);
@@ -98,7 +118,19 @@ public final class MainActivity extends Activity {
     private static boolean trustedPage(Uri uri) {
         return trustedOrigin(uri) && "/index.html".equals(uri.getPath()) && uri.getQuery() == null;
     }
+    private boolean activePage() {
+        return !isDestroyed() && !isFinishing() && trustedPage(Uri.parse(web.getUrl() == null ? "" : web.getUrl()));
+    }
     private final class Bridge {
+        @JavascriptInterface public void connectGmail() {
+            runOnUiThread(() -> { if (activePage()) authorizeAndSync(); });
+        }
+        @JavascriptInterface public void syncGmail() {
+            runOnUiThread(() -> { if (activePage()) authorizeAndSync(); });
+        }
+        @JavascriptInterface public void disconnectGmail() {
+            runOnUiThread(() -> { if (activePage()) disconnect(); });
+        }
         @JavascriptInterface public void importFile() {
             runOnUiThread(() -> { if (!isDestroyed() && !isFinishing() && !picking && trustedPage(Uri.parse(web.getUrl() == null ? "" : web.getUrl()))) pick(); });
         }
@@ -107,7 +139,8 @@ public final class MainActivity extends Activity {
                 if (isDestroyed() || isFinishing()) return;
                 generation++;
                 importedJson = null;
-                deliver(EMPTY.substring(0, EMPTY.length() - 1) + ",\"cleared\":true}");
+                String emptyData = accessToken == null ? EMPTY : EMPTY.replace("\"connected\":false", "\"connected\":true").replace("\"accounts_count\":0", "\"accounts_count\":1");
+                deliver(emptyData.substring(0, emptyData.length() - 1) + ",\"cleared\":true}");
             });
         }
     }
@@ -125,6 +158,14 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == AUTH_GMAIL) {
+            if (consentTicket != authGeneration) return;
+            authorizing = false;
+            if (resultCode != RESULT_OK || data == null) { status("cancelled", "authorization_canceled"); return; }
+            try { handleAuthorization(authorization.getAuthorizationResultFromIntent(data), authGeneration); }
+            catch (ApiException e) { status("error", "authorization_failed"); }
+            return;
+        }
         if (requestCode != PICK_JSON) return;
         picking = false;
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
@@ -204,12 +245,118 @@ public final class MainActivity extends Activity {
         String val = input.optString(key, "");
         return val.matches("\\d{4}-\\d{2}-\\d{2}") ? val : JSONObject.NULL;
     }
+    private void authorizeAndSync() {
+        if (authorizing || syncing) return;
+        authorizing = true;
+        final long ticket = ++authGeneration;
+        status("connecting", "authorization_in_progress");
+        AuthorizationRequest.Builder builder = AuthorizationRequest.builder()
+             .setOptOutIncludingGrantedScopes(true)
+             .setRequestedScopes(Collections.singletonList(new Scope(GMAIL_SCOPE)));
+        if (gmailAccount != null) builder.setAccount(gmailAccount);
+        AuthorizationRequest request = builder.build();
+        authorization.authorize(request)
+            .addOnSuccessListener(this, result -> {
+                if (ticket != authGeneration || !activePage()) return;
+                if (result.hasResolution()) {
+                    try {
+                        consentTicket = ticket;
+                        startIntentSenderForResult(result.getPendingIntent().getIntentSender(), AUTH_GMAIL, null, 0, 0, 0);
+                    } catch (IntentSender.SendIntentException e) {
+                        authorizing = false; status("error", "authorization_failed");
+                    }
+                } else handleAuthorization(result, ticket);
+            })
+            .addOnFailureListener(this, e -> {
+                if (ticket != authGeneration) return;
+                authorizing = false;
+                status("needs_setup", "authorization_failed");
+            });
+    }
+    private void handleAuthorization(AuthorizationResult result, long ticket) {
+        authorizing = false;
+        if (ticket != authGeneration || !activePage()) return;
+        String token = result.getAccessToken();
+        List<String> scopes = result.getGrantedScopes();
+        if (token == null || token.isEmpty() || scopes == null || !scopes.contains(GMAIL_SCOPE)) {
+            status("error", "scope_not_granted"); return;
+        }
+        // Access token stays in native memory; it is never passed to JavaScript.
+        accessToken = token;
+        GoogleSignInAccount identityAccount = result.toGoogleSignInAccount();
+        gmailAccount = identityAccount == null ? null : identityAccount.getAccount();
+        syncing = true;
+        status("syncing", "sync_in_progress");
+        final long dataTicket = ++generation;
+        worker.execute(() -> {
+            try {
+                JSONObject payload = GmailReader.sync(token, () -> ticket != authGeneration || dataTicket != generation ||
+                    Thread.currentThread().isInterrupted(), count -> runOnUiThread(() -> {
+                        if (ticket == authGeneration && !isDestroyed()) status("syncing", "sync_progress", count);
+                    }));
+                runOnUiThread(() -> {
+                    if (ticket != authGeneration || !activePage()) return;
+                    syncing = false;
+                    if (dataTicket != generation) return;
+                    importedJson = payload.toString();
+                    deliver(importedJson);
+                    status("connected", payload.optBoolean("truncated") ? "sync_limit_reached" : "sync_complete",
+                        payload.optInt("messages_scanned"));
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    if (ticket != authGeneration || !activePage()) return;
+                    syncing = false;
+                    if (dataTicket != generation) return;
+                    if (e instanceof GmailReader.ApiException) {
+                        int code = ((GmailReader.ApiException)e).code;
+                        if (code == 401) {
+                            clearToken(); status("error", "authorization_expired");
+                        } else if (code == 403) status("error", "gmail_access_denied");
+                        else if (code == 429) status("error", "gmail_rate_limited");
+                        else status("error", "gmail_sync_failed");
+                    } else status("error", "gmail_sync_failed");
+                });
+            }
+        });
+    }
+    private void clearToken() {
+        String token = accessToken; accessToken = null;
+        if (token != null) authorization.clearToken(ClearTokenRequest.builder().setToken(token).build());
+    }
+    private void disconnect() {
+        authGeneration++; generation++; authorizing = false; syncing = false;
+        clearToken(); importedJson = null;
+        deliver(EMPTY.substring(0, EMPTY.length() - 1) + ",\"cleared\":true}");
+        Account account = gmailAccount;
+        gmailAccount = null;
+        final long ticket = authGeneration;
+        try {
+            RevokeAccessRequest.Builder builder = RevokeAccessRequest.builder()
+                 .setScopes(Collections.singletonList(new Scope(GMAIL_SCOPE)));
+            if (account != null) builder.setAccount(account);
+            authorization.revokeAccess(builder.build())
+                 .addOnSuccessListener(this, result -> { if(ticket == authGeneration) status("disconnected", "access_revoked"); })
+                 .addOnFailureListener(this, error -> { if(ticket == authGeneration) status("disconnected", "local_disconnected_revoke_failed"); });
+        } catch (RuntimeException error) { status("disconnected", "local_disconnected_revoke_failed"); }
+    }
+    private void status(String state, String message) { status(state, message, -1); }
+    private void status(String state, String message, int count) {
+        if (!activePage()) return;
+        try {
+            JSONObject value = new JSONObject().put("state", state).put("message", message);
+            if (count >= 0) value.put("count", count);
+            String serialized = JSONObject.quote(value.toString());
+            web.evaluateJavascript("if (typeof window.careerTraceGmailStatus === 'function') window.careerTraceGmailStatus(JSON.parse(" + serialized + "));", null);
+        } catch (JSONException ignored) { }
+    }
     private void deliver(String data) {
         // JSON-quote the entire object. Imported fields can never supply script syntax.
         String serialized = JSONObject.quote(data).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029");
         web.evaluateJavascript("if (typeof window.careerTraceImport === 'function') window.careerTraceImport(JSON.parse(" + serialized + "));", null);
     }
     @Override protected void onDestroy() {
+        authGeneration++; generation++; accessToken = null; gmailAccount = null; importedJson = null;
         worker.shutdownNow();
         if (web != null) {
             web.removeJavascriptInterface("CareerTraceAndroid");

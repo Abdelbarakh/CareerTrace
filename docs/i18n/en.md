@@ -1,6 +1,6 @@
 # CareerTrace — Getting started
 
-A local ledger turns German and English application emails into searchable records and Excel reports. The public website uses only fictional data or an empty view; the private dashboard runs on your computer.
+CareerTrace turns application emails into records, charts and Excel reports. The website can connect directly to Gmail after Google OAuth consent; Android uses native Google consent after registering its OAuth client; desktop uses a private local ledger. All require a user-owned OAuth client. For web and Android setup, read the [Google setup guide](../GOOGLE_SETUP.md). The following instructions cover desktop.
 
 Create your own Google Cloud Desktop OAuth client according to the official setup guide. Enable Gmail API, add your account as a test user if needed, and keep credentials.json in the local data directory, never in the repository.
 

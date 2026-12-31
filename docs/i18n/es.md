@@ -1,6 +1,6 @@
 # CareerTrace — Primeros pasos
 
-Un registro local transforma correos de candidaturas en alemán e inglés en datos y reportes Excel. El sitio público usa únicamente datos ficticios o una vista vacía; el panel privado funciona en tu equipo.
+CareerTrace convierte los correos de candidaturas en registros, gráficos y archivos Excel. La web puede conectarse a Gmail tras el consentimiento OAuth; Android utiliza la autorización nativa de Google y el escritorio un registro local privado. Cada plataforma requiere su propio cliente OAuth. Consulta la [guía de Google](../GOOGLE_SETUP.md) para web y Android. Las instrucciones siguientes son para escritorio.
 
 Crea tu propio cliente OAuth de escritorio en Google Cloud siguiendo la guía oficial. Habilita Gmail API, añade tu cuenta como usuario de prueba si es necesario y guarda credentials.json en el directorio de datos local, nunca en el repositorio.
 

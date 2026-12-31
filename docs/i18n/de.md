@@ -1,6 +1,6 @@
 # CareerTrace — Erste Schritte
 
-Ein lokales Register macht deutsch- und englischsprachige Bewerbungs-E-Mails als Datensätze und Excel-Berichte nutzbar. Die öffentliche Website enthält nur fiktive Daten oder eine leere Ansicht; das private Dashboard läuft auf Ihrem Rechner.
+CareerTrace wandelt Bewerbungs-E-Mails in Datensätze, Diagramme und Excel-Berichte um. Die Website kann nach Google-OAuth-Einwilligung direkt auf Gmail zugreifen; Android verwendet die native Google-Autorisierung, Desktop ein privates lokales Register. Alle benötigen einen eigenen OAuth-Client. Für Web und Android siehe [Google-Einrichtung](../GOOGLE_SETUP.md). Die folgenden Befehle gelten für Desktop.
 
 Erstellen Sie gemäß der offiziellen Anleitung einen eigenen Google-Cloud-OAuth-Client des Typs Desktop-App. Aktivieren Sie die Gmail API, fügen Sie bei Bedarf Ihr Konto als Testnutzer hinzu und speichern Sie credentials.json ausschließlich im lokalen Datenverzeichnis, niemals im Repository.
 

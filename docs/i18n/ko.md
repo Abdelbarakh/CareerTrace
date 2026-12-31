@@ -1,6 +1,6 @@
 # CareerTrace — 시작하기
 
-로컬 장부가 독일어 및 영어 지원 이메일을 구조화된 기록과 Excel 보고서로 정리합니다. 공개 사이트는 가상 데이터 또는 빈 화면만 제공하며 비공개 대시보드는 사용자의 컴퓨터에서 작동합니다.
+CareerTrace는 지원 이메일을 기록, 차트, Excel 보고서로 변환합니다. 웹은 Google OAuth 동의 후 Gmail에 직접 연결하고 Android는 네이티브 Google 승인을 사용하며 데스크톱은 로컬 기록을 사용합니다. 플랫폼마다 본인의 OAuth 클라이언트가 필요합니다. 웹 및 Android는 [Google 설정 가이드](../GOOGLE_SETUP.md)를 참조하세요. 다음 지침은 데스크톱용입니다.
 
 공식 안내에 따라 자신의 Google Cloud 프로젝트에서 데스크톱 앱용 OAuth 클라이언트를 생성하세요. Gmail API를 사용 설정하고 필요한 경우 테스트 사용자로 계정을 추가하세요. credentials.json은 저장소가 아닌 로컬 데이터 폴더에 보관하세요.
 

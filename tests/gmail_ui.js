@@ -1,0 +1,13 @@
+const {JSDOM}=require('jsdom');
+const fs=require('node:fs');const assert=require('node:assert/strict');
+const root=require('node:path').join(__dirname,'..','docs');
+const dom=new JSDOM(fs.readFileSync(root+'/index.html','utf8'),{url:'https://abdelbarakh.github.io/CareerTrace/',runScripts:'outside-only'});
+const w=dom.window,d=w.document; const $=id=>d.getElementById(id);
+w.matchMedia=()=>({matches:false});w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
+let called=0,revoked=0;
+w.google={accounts:{oauth2:{initTokenClient:({callback,scope})=>({requestAccessToken:()=>{assert.equal(scope,'https://www.googleapis.com/auth/gmail.readonly');callback({access_token:'synthetic-test-token',scope})}}),hasGrantedAllScopes:()=>true,revoke:(_,cb)=>{revoked++;cb()}}}};
+w.eval(fs.readFileSync(root+'/locales.js','utf8'));
+w.eval(fs.readFileSync(root+'/gmail-sync.js','utf8'));
+w.CareerTraceGmail.sync=async (t,{since,maxMessages,onProgress})=>{called++;assert.equal(t.access_token,'synthetic-test-token');assert.equal(since,'2023-01-01');assert.equal(maxMessages,1000);onProgress({listed:1,scanned:1,matched:1});return {mode:'local',connected:true,cases:[{id:'sample1',company:'Test Example',role:'Engineer',category:'tech',status:'open',applied_date:'2026-09-10',first_evidence_date:'2026-09-10',request:false,interviews:[],outcome_date:null}],last_sync:'2026-12-31T02:00:00Z',coverage:{scanned:1,matched:1,complete:true,truncated:false}};};
+w.eval(fs.readFileSync(root+'/dashboard.js','utf8'));
+(async()=>{assert.equal($('connect').hidden,false);$('connect').click();await Promise.resolve();await Promise.resolve();assert.equal($('gmailDialog').open,true);assert.equal($('gmailAuthorize').disabled,false);$('gmailClient').value='123-demo.apps.googleusercontent.com';$('gmailForm').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,25));assert.equal(called,1);assert.equal($('applicationsValue').textContent,'1');assert.match($('gmailCoverage').textContent,/Scanned messages: 1/);assert.equal($('gmailDisconnect').hidden,false);$('gmailDisconnect').click();assert.equal(revoked,1);assert.equal($('applicationsValue').textContent,'—');assert.equal($('gmailStatusText').textContent,'Not connected');assert.ok(!JSON.stringify(w.localStorage).includes('synthetic-test-token'));console.log('Simulated GIS consent, sync, live KPI, coverage, revoke and clear: PASS. No real network.');dom.window.close()})().catch(e=>{console.error(e);process.exit(1)});

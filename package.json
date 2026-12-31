@@ -1,0 +1,6 @@
+{
+  "name": "careertrace-frontend-checks",
+  "private": true,
+  "scripts": {"test": "node tests/frontend_contract.js && node --test tests/gmail_sync.js && node tests/gmail_ui.js"},
+  "devDependencies": {"jsdom": "26.1.0"}
+}

@@ -1,6 +1,6 @@
 # CareerTrace — Başlangıç
 
-Yerel kayıt defteri Almanca ve İngilizce iş başvurusu e-postalarını düzenli kayıtlara ve Excel raporlarına dönüştürür. Açık site yalnızca kurgusal veri veya boş görünüm kullanır; özel kontrol paneli bilgisayarınızda çalışır.
+CareerTrace başvuru e-postalarını kayıtlara, grafiklere ve Excel raporlarına dönüştürür. Web, Google OAuth onayıyla Gmail’e doğrudan bağlanabilir; Android yerel Google yetkilendirmesini, masaüstü özel yerel kayıtları kullanır. Her platform kendi OAuth istemcisini gerektirir. Web ve Android için [Google kurulum rehberi](../GOOGLE_SETUP.md) sayfasına bakın. Aşağıdaki talimatlar masaüstü içindir.
 
 Resmî kılavuza göre kendi Google Cloud projenizde Desktop app türünde OAuth istemcisi oluşturun. Gmail API'yi etkinleştirin, gerekiyorsa hesabınızı test kullanıcısı olarak ekleyin ve credentials.json dosyasını depoda değil yerel veri dizininde saklayın.
 

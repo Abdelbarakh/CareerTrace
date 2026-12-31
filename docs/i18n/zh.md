@@ -1,6 +1,6 @@
 # CareerTrace — 快速开始
 
-本地台账将德语和英语求职邮件整理为结构化记录及 Excel 报表。公开网站只使用虚构数据或空白视图；私人仪表板在您的电脑上运行。
+CareerTrace 将求职邮件转为记录、图表与 Excel 报告。网页可在 Google OAuth 授权后直接连接 Gmail；Android 使用 Google 原生授权，桌面端使用本地私有记录。各平台需要自有 OAuth 客户端。网页与 Android 设置见 [Google 设置指南](../GOOGLE_SETUP.md)。以下为桌面端步骤。
 
 按照官方指南，在自己的 Google Cloud 项目中创建桌面应用 OAuth 客户端。启用 Gmail API，必要时添加测试用户，并将 credentials.json 保存在本地数据目录，不要上传到代码仓库。
 
