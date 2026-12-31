@@ -20,6 +20,10 @@
 
 **Documentation:** [Connect Gmail on every platform](docs/GOOGLE_SETUP.md) · [Use cases](docs/USE_CASES.md) · [Automation](docs/AUTOMATION.md) · [Security](docs/SECURITY.md) · [Roadmap](ROADMAP.md) · [Changelog](CHANGELOG.md)
 
+<!-- technical-navigation:start -->
+**Engineering & technical documentation:** [Architecture & data flow](docs/ARCHITECTURE.md) · [Engineering case study](docs/CASE_STUDY.md) · [Security](docs/SECURITY.md) · [CI & build status](https://github.com/Abdelbarakh/CareerTrace/actions) · [Tests & verification](#engineering-and-quality)
+<!-- technical-navigation:end -->
+
 <!-- platform-access:start -->
 ## Downloads & quick install
 
