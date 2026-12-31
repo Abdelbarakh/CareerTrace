@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+from contextlib import closing
 import subprocess
 import sys
 import tempfile
@@ -22,7 +23,7 @@ class CareerTraceDesktopTests(unittest.TestCase):
 
     def test_export_is_explicit_private_and_non_overwriting(self):
         (self.data / "account-1.json").write_text("FAKE SECRET")
-        with sqlite3.connect(self.data / "events.sqlite") as db:
+        with closing(sqlite3.connect(self.data / "events.sqlite")) as db, db:
             db.execute("CREATE TABLE events(account,mid,stamp,sender,subject,job,status,appointment,thread)")
             db.execute("INSERT INTO events VALUES(?,?,?,?,?,?,?,?,?)", (
                 "private@example.test", "abc", 1700000000, "Example AG",

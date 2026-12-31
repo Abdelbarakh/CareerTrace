@@ -3,6 +3,7 @@ import http.client
 import json
 from pathlib import Path
 import sqlite3
+from contextlib import closing
 import tempfile
 import threading
 import unittest
@@ -32,7 +33,7 @@ class DashboardTests(unittest.TestCase):
         self.assertFalse((self.data / "events.sqlite").exists())
 
     def seed(self):
-        with sqlite3.connect(self.data / "events.sqlite") as db:
+        with closing(sqlite3.connect(self.data / "events.sqlite")) as db, db:
             db.execute(SCHEMA)
             # Intentional bogus token contents prove the dashboard never parses
             # or transmits credentials; only the filename marks a local slot.

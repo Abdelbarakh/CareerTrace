@@ -34,7 +34,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Install verified official Android SDK archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$RUNNER_TEMP/careertrace-sdk"
+          mkdir -p "$sdk/platforms" "$sdk/build-tools" "$RUNNER_TEMP/sdk-download"
+          cd "$RUNNER_TEMP/sdk-download"
+          curl --fail --location --retry 2 -o platform.zip https://dl.google.com/android/repository/platform-34-ext12_r01.zip
+          curl --fail --location --retry 2 -o buildtools.zip https://dl.google.com/android/repository/build-tools_r34-linux.zip
+          echo "b8349ff89d0bc40d26c712dcc5eb36ee60f40e203d7589bd4599b9237e98329a  platform.zip" | sha256sum -c
+          echo "e858c4b60069d0431051b225d384413b1643e1289b00a4825aed347f25bd510f  buildtools.zip" | sha256sum -c
+          unzip -q platform.zip
+          unzip -q buildtools.zip
+          mv android-34-ext12 "$sdk/platforms/android-34"
+          mv android-14 "$sdk/build-tools/34.0.0"
+          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
       - run: bash android/build-sdk.sh
       - uses: actions/upload-artifact@v4
         with:
