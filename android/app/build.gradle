@@ -19,7 +19,7 @@ android {
 }
 def dashboardAssets = tasks.register('bundleDashboard', Sync) {
  from rootProject.file('../docs')
- include 'index.html', 'dashboard.css', 'dashboard.js', 'gmail-sync.js', 'locales.js', 'logo.svg'
+ include 'index.html', 'dashboard.css', 'dashboard.js', 'react-ui.js', 'gmail-sync.js', 'locales.js', 'logo.svg'
  into layout.buildDirectory.dir('generated/careertrace-assets')
 }
 tasks.named('preBuild').configure { dependsOn dashboardAssets }

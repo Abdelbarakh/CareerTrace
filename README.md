@@ -129,3 +129,15 @@ Classification is rule-based, primarily German and English, with selected French
 
 
 **Maintainers:** GitHub Pages can serve the versioned `docs/` directory; enable Pages on the new repository to publish there. The legacy publishing helper was retired. Publish a clean checkout after the test suite passes. Never publish local user data.
+
+### Frontend development
+
+CareerTrace uses React for KPI cards, charts and the ledger; Node.js and Vite build a local production bundle. The existing JavaScript controller owns Gmail, filters and platform adapters. Use Node.js 24 and run `npm ci`, `npm run build`, then `npm test`. The generated `docs/react-ui.js` is shared by GitHub Pages, desktop and Android. The static site needs no Node server.
+
+### Dashboard previews (fictional data)
+
+[Light mode](docs/assets/react-light.png) · [Dark mode](docs/assets/react-dark.png) · [Mobile](docs/assets/react-mobile.png)
+
+### Release builds
+
+See [GitHub Releases](https://github.com/Abdelbarakh/CareerTrace/releases) for verified platform packages and SHA256SUMS. Android debug APKs include a certificate report; use its SHA-1 for your own Android OAuth client (package `io.careertrace.app`). Debug certificates can change, requiring uninstall and reinstall. See [Google Cloud setup](docs/GOOGLE_SETUP.md). Live OAuth consent is not included in automated tests.

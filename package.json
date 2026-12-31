@@ -1,6 +1,17 @@
 {
   "name": "careertrace-frontend-checks",
   "private": true,
-  "scripts": {"test": "node tests/frontend_contract.js && node --test tests/gmail_sync.js && node tests/gmail_ui.js"},
-  "devDependencies": {"jsdom": "26.1.0"}
+  "scripts": {
+    "test": "node tests/frontend_contract.js && node --test tests/gmail_sync.js && node tests/gmail_ui.js && node tests/react_ui.js",
+    "build": "node scripts/build-frontend.mjs",
+    "dev": "vite --host 127.0.0.1 --open /docs/"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "vite": "8.4.6"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
 }

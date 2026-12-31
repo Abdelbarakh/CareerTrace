@@ -8,3 +8,7 @@
 - To disconnect, clear session data and revoke CareerTrace access in your [Google account connections](https://myaccount.google.com/connections). On desktop, also remove local token files when safe. Removing a token does not erase existing ledgers, exports or previously imported snapshots; manually remove them if desired.
 - Verify inferred interview dates and statuses manually. Real OAuth has not been validated; the Google scope is restricted and testing configuration is for authorized test users only. Never sync an organizational account without authorization. Review [Google setup](GOOGLE_SETUP.md) and [Google Workspace user-data policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy).
 - Report security issues privately through GitHub if available; do not attach mailbox material.
+
+## React and release integrity
+
+The checked-in React bundle is generated from locked dependencies; CI rebuilds it and compares the output. React receives normalized case data and derived metrics only, not OAuth tokens. Its ledger renders untrusted message-derived text as text rather than HTML. The static site does not use a React CDN or an analytics collector. Release archives are smoke-tested per platform and accompanied by SHA-256 checksums. Android debug certificates may change between builds; register the exact APK certificate and back up any imported snapshots before uninstalling an incompatible prior APK. Debug packages are not Play Store production builds.

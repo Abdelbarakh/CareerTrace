@@ -7,6 +7,24 @@ on:
 permissions:
   contents: read
 jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python -m pip install -r requirements.txt playwright
+      - run: python -m unittest discover -v
+      - run: npm ci
+      - run: npm run build
+      - run: git diff --exit-code -- docs/react-ui.js
+      - run: npm test
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/layout_test.py
   desktop:
     strategy:
       fail-fast: false
@@ -22,10 +40,22 @@ jobs:
       - run: python -m unittest discover -v
       - run: python scripts/build-desktop.py
       - run: python scripts/smoke-desktop.py
+      - name: Package smoke-tested executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          cd build/desktop/dist
+          case "${{ matrix.os }}" in
+            ubuntu-22.04) test "$(uname -m)" = x86_64; tar -czf ../../../release/CareerTrace-linux-ubuntu22-x86_64.tar.gz CareerTrace ;;
+            macos-latest) test "$(uname -m)" = arm64; tar -czf ../../../release/CareerTrace-macos-arm64.tar.gz CareerTrace ;;
+            macos-15-intel) test "$(uname -m)" = x86_64; tar -czf ../../../release/CareerTrace-macos-x86_64.tar.gz CareerTrace ;;
+            windows-latest) python -m zipfile -c ../../../release/CareerTrace-windows-x86_64.zip CareerTrace ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
           name: CareerTrace-desktop-${{ matrix.os }}
-          path: build/desktop/dist/CareerTrace/
+          path: release/
           if-no-files-found: error
   android:
     runs-on: ubuntu-latest
@@ -50,15 +80,51 @@ jobs:
           unzip -q buildtools.zip
           mv android-34-ext12 "$sdk/platforms/android-34"
           mv android-14 "$sdk/build-tools/34.0.0"
-          echo "ANDROID_HOME=$sdk" >> "$GITHUB_ENV"
+          { echo "ANDROID_HOME=$sdk"; echo "ANDROID_SDK_ROOT=$sdk"; } >> "$GITHUB_ENV"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
       - run: gradle --no-daemon :app:testDebugUnitTest
         working-directory: android
       - run: bash android/build-sdk.sh
+      - name: Verify and package signed Android APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release
+          cp android/app/build/outputs/apk/debug/app-debug.apk release/CareerTrace-v1.1.0-Android-debug.apk
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs release/CareerTrace-v1.1.0-Android-debug.apk | tee release/Android-signing-certificate.txt
+          unzip -p release/CareerTrace-v1.1.0-Android-debug.apk assets/react-ui.js | cmp - docs/react-ui.js
       - uses: actions/upload-artifact@v4
         with:
           name: CareerTrace-Android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: release/
           if-no-files-found: error
+
+  release:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release v1.1.0]')
+    needs: [quality, desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: CareerTrace-*
+          path: release
+          merge-multiple: true
+      - name: Verify release inventory and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd release
+          for name in CareerTrace-linux-ubuntu22-x86_64.tar.gz CareerTrace-macos-arm64.tar.gz CareerTrace-macos-x86_64.tar.gz CareerTrace-windows-x86_64.zip CareerTrace-v1.1.0-Android-debug.apk Android-signing-certificate.txt; do test -s "$name"; done
+          for archive in *.tar.gz; do tar -tzf "$archive" >/dev/null; done
+          unzip -tq CareerTrace-windows-x86_64.zip
+          unzip -tq CareerTrace-v1.1.0-Android-debug.apk
+          sha256sum *.tar.gz *.zip *.apk Android-signing-certificate.txt > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          { printf 'React dashboard and verified platform builds. Real Google OAuth consent requires user configuration and is not tested by CI. Android debug signing may change.\n\n'; cat Android-signing-certificate.txt; } > /tmp/release-notes.txt
+          gh release create v1.1.0 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "CareerTrace v1.1.0" --notes-file /tmp/release-notes.txt *.tar.gz *.zip *.apk Android-signing-certificate.txt SHA256SUMS.txt

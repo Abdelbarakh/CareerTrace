@@ -48,7 +48,7 @@ public final class MainActivity extends Activity {
     private static final String HOME = "https://" + HOST + "/index.html";
     private static final String EMPTY = "{\"mode\":\"local\",\"connected\":false,\"accounts_count\":0,\"last_sync\":null,\"cases\":[]}";
     private static final int AUTH_GMAIL = 103, PICK_JSON = 102, MAX_BYTES = 2 * 1024 * 1024;
-    private static final Set<String> ASSETS = new HashSet<>(Arrays.asList("index.html", "dashboard.css", "dashboard.js", "gmail-sync.js", "locales.js", "logo.svg"));
+    private static final Set<String> ASSETS = new HashSet<>(Arrays.asList("index.html", "dashboard.css", "dashboard.js", "react-ui.js", "gmail-sync.js", "locales.js", "logo.svg"));
     private static final Set<String> CATEGORIES = new HashSet<>(Arrays.asList("tech","other","unknown"));
     private static final Set<String> STATUSES = new HashSet<>(Arrays.asList("open","rejected","offer","withdrawn","unknown"));
     private final ExecutorService worker = Executors.newSingleThreadExecutor();

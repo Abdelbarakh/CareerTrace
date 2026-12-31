@@ -80,3 +80,7 @@ Review Google's [Gmail scopes](https://developers.google.com/workspace/gmail/api
 | Wrong or missing application events | Verify sync date range, mailbox, and original messages. Classification is heuristic. |
 
 **Verification:** this guide describes setup for the implemented interfaces. A real Google authorization and live mailbox-data end-to-end test has not yet been verified. Use only a consented test account to validate it.
+
+### Installing a differently signed APK
+
+Android cannot update an installed package using a different signing certificate. If the certificate differs from your installed version, export or retain any private snapshot separately, uninstall CareerTrace and install the new APK; local app storage is removed on uninstall. Register the new certificate SHA-1 in your Google Cloud Android OAuth client. The release certificate report is generated from the APK itself; do not reuse an old fingerprint.

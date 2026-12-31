@@ -67,10 +67,13 @@ CareerTrace/
 ├── run.ps1                # Windows setup / CLI
 ├── scripts/
 │   └── sync.sh            # non-interactive local sync
+├── frontend/dashboard.jsx  # React KPI, chart and ledger components
+├── vite.config.mjs         # Node/Vite build (static browser bundle)
 ├── docs/
 │   ├── index.html         # dashboard
 │   ├── dashboard.css
-│   ├── dashboard.js
+│   ├── react-ui.js         # generated, self-contained React production bundle
+│   ├── dashboard.js      # state, filtering, OAuth controller + fallback
 │   ├── gmail-sync.js      # browser Gmail acquisition/classification
 │   ├── logo.svg
 │   ├── i18n/              # quick starts (12 languages)
@@ -89,3 +92,18 @@ CareerTrace/
 The SQLite events table uses account and message ID as a compound primary key. It holds message metadata, inferred status, job ID, thread and a parsed interview appointment (when unique). The classifier uses transparent regular expressions with a review category for uncertain messages. Raw mail is parsed in memory; credentials and reports remain outside the repository. Demo CLI uses an in-memory database.
 
 Gmail OAuth is performed in the user's browser; tokens remain local. The loopback server is not an authenticated multi-user service. Do not bind it to a public interface, reverse-proxy it or deploy local private data to GitHub Pages. The static website starts empty or shows fictional records until the user explicitly authorizes Gmail. Browser OAuth uses the Google Identity Services short-lived token model; Gmail REST requests and derived data stay in the local browser session. Native Android uses a distinct OAuth client associated with its package and signing SHA-1 and queries Gmail from the device. Public assets and fixtures contain no private records. Neither Web nor Android relies on the desktop database or a shared Gmail backend. See [Google setup](GOOGLE_SETUP.md) and [security](SECURITY.md).
+
+## React presentation build
+
+`npm ci` and `npm run build` compile the React components using Node.js and Vite into `docs/react-ui.js` (no CDN or runtime Node server). The bundle is checked in so GitHub Pages, the Python launcher and Android WebView consume the same offline-capable UI. OAuth and privacy boundaries are unchanged.
+
+```mermaid
+flowchart LR
+  G[Gmail read-only API] --> C[Web / native / desktop acquisition]
+  J[Private JSON snapshot] --> C
+  C --> S[Local controller: normalize, filter, compute]
+  S --> R[React KPIs, charts, ledger]
+  V[Node / Vite build] --> B[Static React bundle]
+  B --> R
+  P[GitHub Pages: public assets only] --> B
+```

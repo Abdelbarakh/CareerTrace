@@ -1,0 +1,7 @@
+# CareerTrace UI contract
+
+- Source of truth: the existing dashboard controller owns state, filters, metrics, and Web/desktop/native Gmail behavior. React owns analytical presentation (`frontend/dashboard.jsx`) when the local production bundle loads; the old renderer is a compatibility fallback. No OAuth credential or token is passed to the view.
+- Native selects and native date popup are intentional. Existing accessible labels and browser keyboard controls remain canonical. Language and theme preferences alone persist. Real mail-derived data stays in memory on Web; local desktop persistence is explicit. Never transmit it to GitHub Pages or a third-party analytics service.
+- Gmail setup, progress, errors and disconnect use existing dialogs and live status. React never triggers authorization. Only explicit sample mode uses fictional fixtures. Empty and filtered states show no metrics or records beyond the actual dataset.
+- Ledger is read-only, sorted by evidence date, with keyboard-scrollable region and semantic table. No bulk selection or mutation. Chart numbers and status pills preserve textual labels. Global scrollbar and focus rules live in dashboard.css.
+- Verify the original frontend contract, simulated Gmail consent, cancellation/revocation, locales/direction, dark/light, sample and filters, and desktop/native static asset delivery. Actual live Gmail consent requires user-owned OAuth configuration.

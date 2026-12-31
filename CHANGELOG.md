@@ -17,3 +17,8 @@
 
 ## CareerTrace v1.0.2 — Monogram
 - Unified CT monogram branding across GitHub, website favicon, Android icon and Windows executable icon.
+
+## CareerTrace v1.1.0
+- Added React presentation for application KPIs, charts and ledger, with a reproducible Vite bundle and synthetic previews.
+- Retained local and native Gmail acquisition, optional snapshot import, all 12 locales and Arabic RTL.
+- Aligned Android SDK paths and added per-platform archive verification and release checksums.

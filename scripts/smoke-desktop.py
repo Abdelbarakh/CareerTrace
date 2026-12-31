@@ -23,6 +23,8 @@ with tempfile.TemporaryDirectory() as tmp:
             assert json.load(response)["cases"] == []
         with urlopen(match.group(), timeout=10) as response:
             assert b"CareerTrace" in response.read()
+        with urlopen(match.group() + "/react-ui.js", timeout=10) as response:
+            assert b"CareerTraceReact" in response.read()
     finally:
         proc.terminate()
         proc.communicate(timeout=10)

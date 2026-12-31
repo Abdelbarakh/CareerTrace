@@ -24,6 +24,7 @@ class DashboardTests(unittest.TestCase):
         self.docs.mkdir()
         (self.docs / "index.html").write_text("<h1>Synthetic</h1>")
         (self.docs / "secret.json").write_text("never expose")
+        (self.docs / "react-ui.js").write_text("/* synthetic bundle */")
         self.addCleanup(self.temp.cleanup)
 
     def test_empty_never_creates_database(self):
@@ -108,6 +109,8 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(json.loads(body), read_dashboard(self.data))
         self.assertNotIn("Access-Control-Allow-Origin", headers)
         self.assertEqual(request("/")[0], 200)
+        self.assertEqual(request("/react-ui.js")[0], 200)
+        self.assertIn("javascript", request("/react-ui.js")[1]["Content-Type"])
         self.assertEqual(request("/api/dashboard", {"Host": "evil.invalid"})[0], 403)
         self.assertEqual(request("/api/dashboard", {"Origin": "https://evil.invalid"})[0], 403)
         for denied in ["/secret.json", "/../private/account-1.json",
